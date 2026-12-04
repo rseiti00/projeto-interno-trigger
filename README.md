@@ -17,7 +17,7 @@ sf org login web --alias minha-org
 sf apex run test --target-org minha-org --class-names ProjetoInternoTriggerTest --result-format human --code-coverage --wait 10
 ```
 
-O comando executa os testes da versão já implantada na org; ele não implanta os arquivos locais. A classe cobre criação em lote, atualização de prioridade, status, preservação da data e limite das observações. Cobertura de código não substitui testes dos canais e cenários pendentes.
+O comando executa os testes da versão já implantada na org; ele não implanta os arquivos locais. A classe local cobre criação em lote, atualização de prioridade, status, preservação da data manual para cada prioridade e limite das observações. Cobertura de código não substitui testes dos canais e cenários pendentes.
 
 ## Estrutura e documentação
 
