@@ -30,7 +30,7 @@
       <strong>Execução Apex em 03/12:</strong> <code>707bm00001bubIQ</code> · 4 aprovados, 0 falhas, 0 ignorados · 4.570 ms.<br>
       <strong>Deploy em 04/12:</strong> <code>0Afbm00000r3ytxCAA</code> · 5 testes aprovados, 0 falhas.<br>
       <strong>Execução com cobertura em 04/12:</strong> <code>707bm00001c8m6f</code> · 5 aprovados, 0 falhas, 0 ignorados · 3.458 ms.</p>
-    <div class="alert"><strong>Conclusão:</strong> regressão de criação, nova escalada e tratamento do limite aprovados na org de homologação informada. Permanecem pendentes os testes pela interface, API de dados e na virada do dia.</div>
+    <div class="alert"><strong>Conclusão:</strong> regressão de criação, nova escalada e tratamento do limite aprovados na org de homologação informada. Na tentativa do CT-15 pela interface, o Status obrigatório impediu o salvamento; a API de dados e o cenário de virada do dia permanecem pendentes.</div>
   </header>
 
   <section>
@@ -46,6 +46,7 @@
     <h2>2. Execuções e evidências</h2>
     <h3>US-02 — Criação de projetos internos</h3>
     <p><strong>CT-01 a CT-07:</strong> a execução T01 inseriu 200 projetos, combinando as três prioridades, status nulo ou informado e data manual ou não informada. As consultas posteriores verificaram o status e a data de cada registro. <strong class="pass">Resultado: aprovado.</strong></p>
+    <p><strong>CT-15 — interface, Sprint 3:</strong> em 04/12/2026, foi tentado salvar um projeto com prioridade Média, Status e Data Limite vazios. O Lightning exigiu o Status e exibiu <code>Complete this field.</code>; o formulário permaneceu aberto e o registro não foi criado. A atribuição de <code>Novo</code> e a data limite não puderam ser verificadas nessa tentativa. Evidência E7.</p>
     <h3>US-03 — Alteração de prioridade</h3>
     <p><strong>CT-08 a CT-12 e CT-14:</strong> T02 verificou o alerta em projetos abertos, a preservação de observações, a ausência de alerta em projetos encerrados e em edições posteriores, além da data existente. T03 avaliou alteração simultânea de status; T04 atualizou 200 projetos. <strong class="pass">Resultado: aprovado.</strong></p>
     <p><strong>CT-13:</strong> a revisão estática do código local identificou apenas a delegação da trigger ao handler.</p>
@@ -57,7 +58,7 @@
 
   <section>
     <h2>3. Matriz de cenários</h2>
-    <p>Os identificadores de evidência referem-se aos métodos listados na seção seguinte. “Pendente” indica cenário mapeado, mas não executado nesta rodada.</p>
+    <p>Os identificadores T referem-se aos métodos listados na seção seguinte; as evidências E estão na seção 6. “Pendente” indica cenário ainda não validado.</p>
     <div class="table-wrap">
       <table>
         <thead><tr><th>ID / história</th><th>Cenário e resultado esperado</th><th>Resultado</th><th>Evidência</th></tr></thead>
@@ -76,10 +77,10 @@
           <tr><td>CT-12 / US-03</td><td>Atualizar 200 projetos, incluindo abertos e cancelados → alertar somente os elegíveis.</td><td class="pass">Aprovado</td><td>T04</td></tr>
           <tr><td>CT-13 / US-03</td><td>Trigger delega a execução ao handler, sem regra de negócio direta.</td><td class="pass">Aprovado</td><td>Revisão estática da trigger local implantada anteriormente.</td></tr>
           <tr><td>CT-14 / regressão</td><td>Alterar prioridade em projeto existente → não recalcular a data limite.</td><td class="pass">Aprovado</td><td>T02</td></tr>
-          <tr><td>CT-15 / US-02</td><td>Enviar status vazio via interface ou API de dados → preencher <code>Novo</code>.</td><td class="pending">Pendente</td><td>E3 cobre string vazia via Apex anônimo, não interface nem API de dados.</td></tr>
+          <tr><td>CT-15 / US-02</td><td>Enviar status vazio via interface ou API de dados → preencher <code>Novo</code>.</td><td class="pending">Bloqueado na interface; API pendente</td><td>E7: Status obrigatório impede o salvamento pela interface. E3 cobre string vazia via Apex anônimo, não API de dados.</td></tr>
           <tr><td>CT-16 / US-03</td><td>Escalar novamente após baixar a prioridade → adicionar novo alerta; edição mantendo Alta não adiciona.</td><td class="pass">Aprovado</td><td>E3; regra confirmada pelo PO em 04/12.</td></tr>
           <tr><td>CT-17 / US-03</td><td>Escalar quando o texto e o alerta cabem no campo → preservar ambos; quando excedem → substituir o texto pelo alerta, conforme decisão do PO.</td><td class="pass">Aprovado</td><td>T05, E5 e E6; E3 documenta o comportamento anterior.</td></tr>
-          <tr><td>CT-18 / US-02</td><td>Inserir próximo à virada do dia, mês ou ano → verificar a data conforme o fuso do usuário e dias corridos.</td><td class="pending">Pendente</td><td>Não exercitado nesta execução.</td></tr>
+          <tr><td>CT-18 / US-02</td><td>Inserir próximo à virada do dia, mês ou ano → verificar a data conforme o fuso do usuário e dias corridos.</td><td class="pending">Pendente após revisão</td><td>T01 usa a data real da execução; não simula nem comprova as viradas ou diferenças de fuso. Ver plano na seção 5.</td></tr>
         </tbody>
       </table>
     </div>
@@ -108,14 +109,16 @@
     <h2>5. Pendências e riscos</h2>
     <ul>
       <li><strong>Observações no limite:</strong> conforme decisão do PO, o texto anterior é substituído pelo alerta se a concatenação exceder 255 caracteres. Isso implica perda das observações anteriores nesses casos.</li>
-      <li><strong>Ambiente e canais:</strong> o PO indicou a org utilizada como homologação. Não foram executados testes pela interface, API de dados, integrações ou outros perfis.</li>
-      <li><strong>Datas:</strong> falta validar os cenários próximos à virada do dia, mês e ano no fuso pertinente.</li>
+      <li><strong>Ambiente e canais:</strong> o PO indicou a org utilizada como homologação. O CT-15 foi tentado pela interface (E7); não foram executados testes pela API de dados, integrações ou outros perfis.</li>
+      <li><strong>Status obrigatório:</strong> a configuração atual exige seleção na interface. Conforme decisão do PO, manter <code>Status__c</code> obrigatório se o negócio exigir seleção explícita; o preenchimento automático com Status vazio não foi validado pela interface nem pela API de dados.</li>
+      <li><strong>CT-18 — datas:</strong> o handler usa <code>Date.today().addDays(...)</code>, com 3, 7 ou 15 dias corridos conforme a prioridade. T01 compara com <code>Date.today()</code> durante a execução, mas não controla o relógio nem comprova as viradas ou o fuso. Para fechar o cenário, executar inserções antes e depois da meia-noite no fuso pertinente e em datas cujos prazos atravessem o fim de mês e de ano; registrar instante, fuso, data local, prioridade e data persistida, comparando com a data local mais o prazo. Incluir ano bissexto e fusos distintos quando aplicáveis. Nenhuma dessas condições foi comprovada nesta revisão.</li>
       <li><strong>Regressão:</strong> o PO definiu criação de projeto como regressão; o cenário foi executado via Apex anônimo e revertido.</li>
     </ul>
   </section>
   <section>
     <h2>6. Evidências da execução</h2>
-    <p>Transcrições e trechos da saída do Salesforce CLI. Não foram produzidas capturas de tela da interface Salesforce nestas rodadas.</p>
+    <p>Transcrições e trechos da saída do Salesforce CLI, seguidos do resultado observado na interface. Não há capturas de tela da interface anexadas a este relatório.</p>
+    <p>Na revisão da Sprint 3, em 04/12/2026, a classe <code>ProjetoInternoTriggerTest</code> foi executada novamente na org: 5 testes aprovados, 0 falhas e 0 ignorados (execução <code>707bm00001cCWsa</code>); a cobertura informada foi 100% para o handler e a trigger. Essa execução não fecha o CT-18.</p>
     <figure>
       <figcaption>E1 — Resultado dos métodos executados na org de desenvolvimento.</figcaption>
       <pre>=== Test Results
@@ -195,6 +198,18 @@ Test Run Id          707bm00001c8m6f
 Test Execution Time  3458 ms
 Test Total Time      3458 ms
 Org Wide Coverage    20%</pre>
+    </figure>
+    <figure>
+      <figcaption>E7 — CT-15 pela interface Lightning na Sprint 3, em 04/12/2026.</figcaption>
+      <pre>Ambiente: trailhead-dev
+Nome: QA Sprint 3 CT-15 2026-12-04
+Prioridade: Média
+Status: --None--
+Data Limite: vazia
+Ação: Save
+Resultado: We hit a snag. Review the following fields: Status
+Mensagem no campo Status: Complete this field.
+O formulário permaneceu aberto; o registro não foi criado.</pre>
     </figure>
   </section>
 </body>
