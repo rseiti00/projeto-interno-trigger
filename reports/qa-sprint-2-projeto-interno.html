@@ -1,0 +1,201 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Relatório QA — Projeto Interno — Sprint 2</title>
+  <style>
+    body { font: 15px/1.5 Arial, sans-serif; color: #17233a; max-width: 1200px; margin: 2rem auto; padding: 0 1.5rem; }
+    h1, h2 { color: #123d66; }
+    table { border-collapse: collapse; width: 100%; margin: 1rem 0; }
+    th, td { border: 1px solid #cbd5e1; padding: .55rem; vertical-align: top; }
+    th { background: #e8f1f8; text-align: left; }
+    .alert { background: #fff3d4; border-left: 5px solid #e5a319; padding: 1rem; }
+    figure { margin: 1.5rem 0; break-inside: avoid; }
+    figcaption { font-weight: bold; margin-bottom: .5rem; }
+    pre { max-width: 100%; overflow-x: auto; border: 1px solid #cbd5e1; padding: 1rem; background: #f8fafc; }
+    a { color: #075b9d; }
+    code { overflow-wrap: anywhere; }
+    .pass { color: #176132; font-weight: bold; }
+    .pending { color: #925600; font-weight: bold; }
+    .table-wrap { overflow-x: auto; }
+    @media print { body { padding: 0; } }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Projeto Interno — Validação da Sprint 2</h1>
+    <p><strong>Versão:</strong> 04/12/2026. <strong>Escopo:</strong> US-02 e US-03, regras de criação e alteração de projetos internos.</p>
+    <p><strong>Ambiente de homologação informado pelo PO:</strong> <code>trailhead-dev</code> (Developer Edition).<br>
+      <strong>Execução Apex em 03/12:</strong> <code>707bm00001bubIQ</code> · 4 aprovados, 0 falhas, 0 ignorados · 4.570 ms.<br>
+      <strong>Deploy em 04/12:</strong> <code>0Afbm00000r3ytxCAA</code> · 5 testes aprovados, 0 falhas.<br>
+      <strong>Execução com cobertura em 04/12:</strong> <code>707bm00001c8m6f</code> · 5 aprovados, 0 falhas, 0 ignorados · 3.458 ms.</p>
+    <div class="alert"><strong>Conclusão:</strong> regressão de criação, nova escalada e tratamento do limite aprovados na org de homologação informada. Permanecem pendentes os testes pela interface, API de dados e na virada do dia.</div>
+  </header>
+
+  <section>
+    <h2>1. Critérios e limitações</h2>
+    <p>Validação das regras de criação e atualização por testes Apex executados na org, consulta aos registros após DML e revisão estática da trigger. Em 04/12 foi executado Apex anônimo na org indicada para homologação, com criação e alteração de registros revertidas ao final. Essas execuções não constituem validação pela interface ou pela API de dados.</p>
+    <p><strong>Comando:</strong> <code>sf apex run test --target-org trailhead-dev --class-names ProjetoInternoTriggerTest --result-format human --code-coverage --wait 10</code></p>
+    <p><strong>Fontes:</strong> <a href="../force-app/main/default/classes/ProjetoInternoTriggerTest.cls">testes</a>,
+      <a href="../force-app/main/default/classes/ProjetoInternoTriggerHandler.cls">handler</a> e
+      <a href="../force-app/main/default/triggers/ProjetoInternoTrigger.trigger">trigger</a>.</p>
+  </section>
+
+  <section>
+    <h2>2. Execuções e evidências</h2>
+    <h3>US-02 — Criação de projetos internos</h3>
+    <p><strong>CT-01 a CT-07:</strong> a execução T01 inseriu 200 projetos, combinando as três prioridades, status nulo ou informado e data manual ou não informada. As consultas posteriores verificaram o status e a data de cada registro. <strong class="pass">Resultado: aprovado.</strong></p>
+    <h3>US-03 — Alteração de prioridade</h3>
+    <p><strong>CT-08 a CT-12 e CT-14:</strong> T02 verificou o alerta em projetos abertos, a preservação de observações, a ausência de alerta em projetos encerrados e em edições posteriores, além da data existente. T03 avaliou alteração simultânea de status; T04 atualizou 200 projetos. <strong class="pass">Resultado: aprovado.</strong></p>
+    <p><strong>CT-13:</strong> a revisão estática do código local identificou apenas a delegação da trigger ao handler.</p>
+    <p><strong>CT-16 — nova escalada:</strong> o PO aprovou novo alerta por transição para Alta, mas não por edição que mantém Alta. Em 04/12, um projeto criado com prioridade Média foi escalado, editado sem mudar a prioridade, rebaixado e novamente escalado. A consulta confirmou exatamente dois alertas. <strong class="pass">Resultado: aprovado.</strong> Evidência E3.</p>
+    <p><strong>Regressão de criação:</strong> o projeto foi inserido com status vazio e prioridade Média; a consulta retornou Novo e data 11/12/2026, sete dias após a execução em 04/12. O teste usou Apex anônimo e o registro foi revertido. Evidência E3.</p>
+    <p><strong>CT-17 — limite:</strong> inicialmente, com 255 caracteres em Observações, a escalada foi rejeitada (E3). Após confirmação do PO, o comportamento foi alterado: quando o texto existente e o alerta excedem o limite, o campo é substituído pelo alerta; quando cabem, o texto é preservado. O deploy e os testes verificaram ambos os limites (E4); uma execução posterior confirmou o comportamento na org (E5). <strong class="pass">Resultado: aprovado.</strong></p>
+    <p>Os identificadores T01 a T05 e as transcrições dos resultados estão nas seções 4 e 6.</p>
+  </section>
+
+  <section>
+    <h2>3. Matriz de cenários</h2>
+    <p>Os identificadores de evidência referem-se aos métodos listados na seção seguinte. “Pendente” indica cenário mapeado, mas não executado nesta rodada.</p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>ID / história</th><th>Cenário e resultado esperado</th><th>Resultado</th><th>Evidência</th></tr></thead>
+        <tbody>
+          <tr><td>CT-01 / US-02</td><td>Inserir com status nulo → preencher <code>Novo</code>.</td><td class="pass">Aprovado</td><td>T01</td></tr>
+          <tr><td>CT-02 / US-02</td><td>Inserir com status <code>Em Andamento</code> → preservar o valor.</td><td class="pass">Aprovado</td><td>T01</td></tr>
+          <tr><td>CT-03 / US-02</td><td>Inserir sem data, prioridade <code>Alta</code> → hoje + 3 dias.</td><td class="pass">Aprovado</td><td>T01</td></tr>
+          <tr><td>CT-04 / US-02</td><td>Inserir sem data, prioridade <code>Média</code> → hoje + 7 dias.</td><td class="pass">Aprovado</td><td>T01</td></tr>
+          <tr><td>CT-05 / US-02</td><td>Inserir sem data, prioridade <code>Baixa</code> → hoje + 15 dias.</td><td class="pass">Aprovado</td><td>T01</td></tr>
+          <tr><td>CT-06 / US-02</td><td>Inserir com data manual → preservar a data para as três prioridades.</td><td class="pass">Aprovado</td><td>T01</td></tr>
+          <tr><td>CT-07 / US-02</td><td>Inserir 200 projetos com dados variados → aplicar as regras individualmente.</td><td class="pass">Aprovado</td><td>T01</td></tr>
+          <tr><td>CT-08 / US-03</td><td>Alterar <code>Baixa</code> ou <code>Média</code> para <code>Alta</code> em projeto aberto → adicionar alerta; preservar observações existentes.</td><td class="pass">Aprovado</td><td>T02</td></tr>
+          <tr><td>CT-09 / US-03</td><td>Alterar para <code>Alta</code> com status <code>Concluído</code> ou <code>Cancelado</code> → não adicionar alerta.</td><td class="pass">Aprovado</td><td>T02</td></tr>
+          <tr><td>CT-10 / US-03</td><td>Prioridade já <code>Alta</code>, mudança para outra prioridade ou edição posterior sem mudança de prioridade → não adicionar novo alerta.</td><td class="pass">Aprovado</td><td>T02</td></tr>
+          <tr><td>CT-11 / US-03</td><td>Alterar status e prioridade na mesma operação → avaliar o novo status: encerrado não recebe alerta; reaberto recebe.</td><td class="pass">Aprovado</td><td>T03</td></tr>
+          <tr><td>CT-12 / US-03</td><td>Atualizar 200 projetos, incluindo abertos e cancelados → alertar somente os elegíveis.</td><td class="pass">Aprovado</td><td>T04</td></tr>
+          <tr><td>CT-13 / US-03</td><td>Trigger delega a execução ao handler, sem regra de negócio direta.</td><td class="pass">Aprovado</td><td>Revisão estática da trigger local implantada anteriormente.</td></tr>
+          <tr><td>CT-14 / regressão</td><td>Alterar prioridade em projeto existente → não recalcular a data limite.</td><td class="pass">Aprovado</td><td>T02</td></tr>
+          <tr><td>CT-15 / US-02</td><td>Enviar status vazio via interface ou API de dados → preencher <code>Novo</code>.</td><td class="pending">Pendente</td><td>E3 cobre string vazia via Apex anônimo, não interface nem API de dados.</td></tr>
+          <tr><td>CT-16 / US-03</td><td>Escalar novamente após baixar a prioridade → adicionar novo alerta; edição mantendo Alta não adiciona.</td><td class="pass">Aprovado</td><td>E3; regra confirmada pelo PO em 04/12.</td></tr>
+          <tr><td>CT-17 / US-03</td><td>Escalar quando o texto e o alerta cabem no campo → preservar ambos; quando excedem → substituir o texto pelo alerta, conforme decisão do PO.</td><td class="pass">Aprovado</td><td>T05, E5 e E6; E3 documenta o comportamento anterior.</td></tr>
+          <tr><td>CT-18 / US-02</td><td>Inserir próximo à virada do dia, mês ou ano → verificar a data conforme o fuso do usuário e dias corridos.</td><td class="pending">Pendente</td><td>Não exercitado nesta execução.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section>
+    <h2>4. Resultados dos testes Apex</h2>
+    <p>Resultados da execução atual com cobertura, em 04/12 (<code>707bm00001c8m6f</code>); saída na evidência E6.</p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>ID</th><th>Método de ProjetoInternoTriggerTest</th><th>Resultado</th><th>Tempo</th></tr></thead>
+        <tbody>
+          <tr><td>T01</td><td><code>preencheCamposNaCriacaoEmLote</code></td><td class="pass">Pass</td><td>268 ms</td></tr>
+          <tr><td>T02</td><td><code>alertaSomenteNaMudancaParaAltaEmProjetosAbertos</code></td><td class="pass">Pass</td><td>201 ms</td></tr>
+          <tr><td>T03</td><td><code>consideraStatusNovoNaMesmaAtualizacao</code></td><td class="pass">Pass</td><td>99 ms</td></tr>
+          <tr><td>T04</td><td><code>alertaNaAtualizacaoDeDuzentosProjetos</code></td><td class="pass">Pass</td><td>2.787 ms</td></tr>
+          <tr><td>T05</td><td><code>preservaObservacoesQueCabemESubstituiQuandoExcede</code></td><td class="pass">Pass</td><td>103 ms</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>Na execução de 04/12, o CLI informou <strong>100% de cobertura</strong> para <code>ProjetoInternoTriggerHandler</code> e <code>ProjetoInternoTrigger</code> (E6). A cobertura geral da org informada pelo CLI foi 20%; esta execução selecionou somente a classe de testes da sprint e não representa uma execução completa da suíte. Cobertura de linhas não comprova todos os cenários de negócio.</p>
+    <p>A execução anterior de 03/12 e sua cobertura (E1 e E2) são evidências históricas, anteriores à alteração de 04/12.</p>
+  </section>
+
+  <section>
+    <h2>5. Pendências e riscos</h2>
+    <ul>
+      <li><strong>Observações no limite:</strong> conforme decisão do PO, o texto anterior é substituído pelo alerta se a concatenação exceder 255 caracteres. Isso implica perda das observações anteriores nesses casos.</li>
+      <li><strong>Ambiente e canais:</strong> o PO indicou a org utilizada como homologação. Não foram executados testes pela interface, API de dados, integrações ou outros perfis.</li>
+      <li><strong>Datas:</strong> falta validar os cenários próximos à virada do dia, mês e ano no fuso pertinente.</li>
+      <li><strong>Regressão:</strong> o PO definiu criação de projeto como regressão; o cenário foi executado via Apex anônimo e revertido.</li>
+    </ul>
+  </section>
+  <section>
+    <h2>6. Evidências da execução</h2>
+    <p>Transcrições e trechos da saída do Salesforce CLI. Não foram produzidas capturas de tela da interface Salesforce nestas rodadas.</p>
+    <figure>
+      <figcaption>E1 — Resultado dos métodos executados na org de desenvolvimento.</figcaption>
+      <pre>=== Test Results
+TEST NAME                                                                  OUTCOME  RUNTIME (MS)
+ProjetoInternoTriggerTest.alertaNaAtualizacaoDeDuzentosProjetos            Pass     3808
+ProjetoInternoTriggerTest.alertaSomenteNaMudancaParaAltaEmProjetosAbertos  Pass      187
+ProjetoInternoTriggerTest.consideraStatusNovoNaMesmaAtualizacao            Pass      106
+ProjetoInternoTriggerTest.preencheCamposNaCriacaoEmLote                    Pass      469</pre>
+    </figure>
+    <figure>
+      <figcaption>E2 — Histórico de 03/12: resumo e cobertura informados pelo Salesforce CLI.</figcaption>
+      <pre>=== Apex Code Coverage by Class
+ProjetoInternoTriggerHandler  100%
+ProjetoInternoTrigger         100%
+
+=== Test Summary
+Outcome              Passed
+Tests Ran            4
+Pass Rate            100%
+Fail Rate            0%
+Skip Rate            0%
+Test Run Id          707bm00001bubIQ
+Test Execution Time  4570 ms
+Test Total Time      4570 ms
+Org Wide Coverage    18%</pre>
+    </figure>
+    <figure>
+      <figcaption>E3 — Antes da alteração: Apex anônimo em 04/12/2026. Dados revertidos.</figcaption>
+      <pre>Compiled successfully.
+Executed successfully.
+11:47:08.51 (132210367)|USER_DEBUG|[14]|DEBUG|QA_SPRINT2 CRIACAO: PASS status=Novo prioridade=Média data=2026-12-11 00:00:00
+11:47:08.51 (244390943)|USER_DEBUG|[34]|DEBUG|QA_SPRINT2 REESCALADA: PASS dois alertas apos duas transicoes; edicao nao duplicou
+11:47:08.51 (345382707)|USER_DEBUG|[55]|DEBUG|QA_SPRINT2 LIMITE: OBSERVADO limite=255 erro=CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY mensagem=ProjetoInternoTrigger: data changed by trigger for field Observações: data value too large: (value has been hidden) prioridade e observacoes preservadas
+11:47:08.51 (347635352)|USER_DEBUG|[61]|DEBUG|QA_SPRINT2 ROLLBACK: executado</pre>
+    </figure>
+    <figure>
+      <figcaption>E4 — Deploy da alteração e execução dos cinco testes Apex em 04/12/2026.</figcaption>
+      <pre>Status: Succeeded
+Deploy ID: 0Afbm00000r3ytxCAA
+
+Test Results Summary
+Passing: 5
+Failing: 0
+Total: 5
+Time: 5179</pre>
+    </figure>
+    <figure>
+      <figcaption>E5 — Após o deploy: criação, nova escalada e campo no limite. Dados revertidos.</figcaption>
+      <pre>Compiled successfully.
+Executed successfully.
+11:51:54.385 (763857576)|USER_DEBUG|[14]|DEBUG|QA_SPRINT2 CRIACAO: PASS status=Novo prioridade=Média data=2026-12-11 00:00:00
+11:51:54.385 (894119031)|USER_DEBUG|[34]|DEBUG|QA_SPRINT2 REESCALADA: PASS dois alertas apos duas transicoes; edicao nao duplicou
+11:51:54.385 (961873328)|USER_DEBUG|[54]|DEBUG|QA_SPRINT2 LIMITE: PASS limite=255 prioridade=Alta observacoes substituidas pelo alerta
+11:51:54.385 (964240620)|USER_DEBUG|[58]|DEBUG|QA_SPRINT2 ROLLBACK: executado</pre>
+    </figure>
+    <figure>
+      <figcaption>E6 — Execução atual da suíte com cobertura em 04/12/2026.</figcaption>
+      <pre>=== Test Results
+TEST NAME                                                                    OUTCOME  RUNTIME (MS)
+ProjetoInternoTriggerTest.alertaNaAtualizacaoDeDuzentosProjetos              Pass     2787
+ProjetoInternoTriggerTest.alertaSomenteNaMudancaParaAltaEmProjetosAbertos    Pass      201
+ProjetoInternoTriggerTest.consideraStatusNovoNaMesmaAtualizacao              Pass       99
+ProjetoInternoTriggerTest.preencheCamposNaCriacaoEmLote                      Pass      268
+ProjetoInternoTriggerTest.preservaObservacoesQueCabemESubstituiQuandoExcede  Pass      103
+
+=== Apex Code Coverage by Class
+ProjetoInternoTriggerHandler  100%
+ProjetoInternoTrigger         100%
+
+=== Test Summary
+Outcome              Passed
+Tests Ran            5
+Pass Rate            100%
+Fail Rate            0%
+Skip Rate            0%
+Test Run Id          707bm00001c8m6f
+Test Execution Time  3458 ms
+Test Total Time      3458 ms
+Org Wide Coverage    20%</pre>
+    </figure>
+  </section>
+</body>
+</html>

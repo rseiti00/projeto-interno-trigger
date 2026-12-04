@@ -1,0 +1,285 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Relatório QA — Projeto Interno — Sprint 1</title>
+  <style>
+    :root {
+      color-scheme: light;
+      font-family: "Segoe UI", Arial, sans-serif;
+      color: #172b4d;
+      background: #f4f6f9;
+    }
+
+    body {
+      max-width: 1080px;
+      margin: 0 auto;
+      padding: 32px 20px;
+      line-height: 1.5;
+    }
+
+    header, section {
+      background: #fff;
+      border: 1px solid #dfe3e8;
+      border-radius: 8px;
+      margin-bottom: 20px;
+      padding: 22px 24px;
+    }
+
+    h1, h2 {
+      margin-top: 0;
+    }
+
+    h1 {
+      font-size: 1.7rem;
+    }
+
+    h2 {
+      font-size: 1.2rem;
+    }
+
+    .meta {
+      color: #526581;
+      display: grid;
+      gap: 4px;
+    }
+
+    .summary {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 18px;
+    }
+
+    .badge, .status {
+      border-radius: 999px;
+      display: inline-block;
+      font-size: .88rem;
+      font-weight: 700;
+      padding: 4px 11px;
+      white-space: nowrap;
+    }
+
+    .pass {
+      background: #e3fcef;
+      color: #006644;
+    }
+
+    .fail {
+      background: #ffebe6;
+      color: #bf2600;
+    }
+
+    .warning {
+      background: #fffae6;
+      color: #7a5d00;
+    }
+
+    table {
+      border-collapse: collapse;
+      width: 100%;
+    }
+
+    th, td {
+      border-bottom: 1px solid #dfe3e8;
+      padding: 10px;
+      text-align: left;
+      vertical-align: top;
+    }
+
+    th {
+      background: #f4f6f9;
+    }
+
+    code {
+      overflow-wrap: anywhere;
+    }
+
+    @media (max-width: 720px) {
+      body {
+        padding: 16px 10px;
+      }
+
+      header, section {
+        padding: 16px;
+      }
+
+      table {
+        font-size: .9rem;
+      }
+
+      th, td {
+        padding: 8px 6px;
+      }
+    }
+
+    @media print {
+      :root {
+        background: #fff;
+      }
+
+      body {
+        max-width: none;
+        padding: 0;
+      }
+
+      header, section {
+        break-inside: avoid;
+        box-shadow: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Relatório de QA — Projeto Interno — Sprint 1</h1>
+    <div class="meta">
+      <div><strong>Data:</strong> 26/11/2026</div>
+      <div><strong>Ambiente:</strong> Org Trailhead (Developer Edition), aplicação Sales</div>
+      <div><strong>Objeto:</strong> <code>Projeto_Interno__c</code></div>
+      <div><strong>Escopo:</strong> objeto, campos, picklists, aba, criação e consulta manual</div>
+    </div>
+    <div class="summary" aria-label="Resumo dos resultados">
+      <span class="badge pass">8 cenários aprovados</span>
+      <span class="badge fail">1 divergência de requisito</span>
+      <span class="badge warning">Registros de teste removidos</span>
+    </div>
+  </header>
+
+  <section>
+    <h2>História validada</h2>
+    <p>
+      Como coordenador de operações internas, quero registrar demandas ou projetos
+      internos com nome, prioridade, status, data limite e observações no Salesforce,
+      para que a equipe tenha um controle centralizado e padronizado.
+    </p>
+  </section>
+
+  <section>
+    <h2>Cenários executados</h2>
+    <table>
+      <thead>
+        <tr>
+          <th>ID</th>
+          <th>Cenário / resultado esperado</th>
+          <th>Evidência observada</th>
+          <th>Resultado</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>PI-01</td>
+          <td>Objeto e campos existem na org, com tipos correspondentes ao escopo.</td>
+          <td>
+            <code>EntityDefinition</code> confirmou o objeto; <code>FieldDefinition</code>
+            confirmou Name (Text), Prioridade/Status (Picklist), Data Limite (Date)
+            e Observações (Text Area). Metadados locais presentes em
+            <code>force-app/main/default/objects/Projeto_Interno__c/</code>.
+          </td>
+          <td><span class="status pass">APROVADO</span></td>
+        </tr>
+        <tr>
+          <td>PI-02</td>
+          <td>Prioridade oferece apenas Alta, Média e Baixa.</td>
+          <td>As três opções foram exibidas no formulário de criação da org.</td>
+          <td><span class="status pass">APROVADO</span></td>
+        </tr>
+        <tr>
+          <td>PI-03</td>
+          <td>Status oferece Novo, Em Andamento, Concluído e Cancelado.</td>
+          <td>As quatro opções foram exibidas no formulário de criação da org.</td>
+          <td><span class="status pass">APROVADO</span></td>
+        </tr>
+        <tr>
+          <td>PI-04</td>
+          <td>Salvar sem preencher campos obrigatórios deve impedir o cadastro e indicar os campos.</td>
+          <td>
+            O formulário bloqueou o salvamento e sinalizou nome, prioridade e status
+            como obrigatórios.
+          </td>
+          <td><span class="status pass">APROVADO</span></td>
+        </tr>
+        <tr>
+          <td>PI-05</td>
+          <td>Criar pela interface um registro preenchendo todos os campos e persistir os valores.</td>
+          <td>
+            Cadastro manual aceito; detalhe mostrou Alta, Novo, 31/12/2026 e observações.
+            Consulta SOQL confirmou os mesmos valores. Registro temporário:
+            <code>a01bm00003NCZN9AAP</code>.
+          </td>
+          <td><span class="status pass">APROVADO</span></td>
+        </tr>
+        <tr>
+          <td>PI-06</td>
+          <td>Consultar o registro pela lista e abrir seu detalhe sem erro.</td>
+          <td>
+            A aba abriu a lista “Recently Viewed” com o registro; abrir o registro
+            exibiu seus campos e valores.
+          </td>
+          <td><span class="status pass">APROVADO</span></td>
+        </tr>
+        <tr>
+          <td>PI-07</td>
+          <td>Data limite e observações podem ficar vazias, pois não foram definidas como obrigatórias.</td>
+          <td>
+            Cadastro manual com Baixa e Cancelado, sem data e sem observações, foi aceito;
+            consulta confirmou os dois campos vazios. Registro temporário:
+            <code>a01bm00003NCbZrAAL</code>.
+          </td>
+          <td><span class="status pass">APROVADO</span></td>
+        </tr>
+        <tr>
+          <td>PI-08</td>
+          <td>A aba do objeto deve estar visível na navegação da aplicação.</td>
+          <td>
+            “Projetos Internos” apareceu na navegação da aplicação Sales e abriu a lista
+            do objeto.
+          </td>
+          <td><span class="status pass">APROVADO</span></td>
+        </tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section>
+    <h2>Divergência encontrada</h2>
+    <p>
+      <span class="status fail">PI-D01 — AJUSTAR</span>
+      O requisito apresenta o rótulo do campo Name como <strong>“Nome do Projeto”</strong>,
+      mas a org exibe <strong>“Projeto Interno Name”</strong> no formulário, detalhe e lista.
+      O campo é textual e funciona, porém o rótulo não corresponde ao escopo e reduz a
+      clareza para o usuário.
+    </p>
+    <p>
+      <strong>Recomendação:</strong> ajustar o rótulo do name field para “Nome do Projeto”
+      no metadado do objeto, publicar na org e repetir a validação do formulário, detalhe
+      e lista.
+    </p>
+  </section>
+
+  <section>
+    <h2>Notas e conclusão</h2>
+    <ul>
+      <li>
+        Os critérios de existência do objeto/campos, recuperação local dos metadados,
+        visibilidade da aba e cadastro/consulta manual foram atendidos na org testada.
+      </li>
+      <li>
+        Os dois registros de QA foram removidos após a consulta; a verificação final
+        encontrou zero registros com esses nomes.
+      </li>
+      <li>
+        A interface exibiu notificações de sucesso, mas também registrou no console
+        um erro não bloqueante de toast sem propriedade “label”. Não impediu salvar,
+        abrir o detalhe ou consultar os registros.
+      </li>
+      <li>
+        Resultado geral: fluxo funcional aprovado, com uma divergência de apresentação
+        do campo Name a corrigir antes de considerar a história totalmente alinhada
+        ao escopo.
+      </li>
+    </ul>
+  </section>
+</body>
+</html>
